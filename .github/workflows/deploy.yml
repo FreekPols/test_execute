@@ -40,8 +40,10 @@ jobs:
         with:
           python-version: '3.x'
       - name: Install Python dependencies
-        run: python -m pip install --upgrade pip numpy scipy matplotlib ipykernel jupyter-server
+        run: python -m pip install --upgrade pip numpy scipy matplotlib ipykernel jupyter-server jupytext
 
+      - name: Convert Jupytext notebooks to MyST Markdown
+        run: python convert_to_myst.py
 
       - name: Install MyST
         run: npm install -g mystmd
