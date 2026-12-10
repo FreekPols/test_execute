@@ -7,7 +7,7 @@ nu zonder kernel specified bovenin.
 print(0+1)
 ```
 
-
+hieronder zou geskipt moeten worden
 ```python
 :tags: [skip-execution]
 
@@ -15,12 +15,13 @@ print(1+1)
 ```
 
 
-```python tags=[skip-execution]
+hieronder zou geskipt moeten worden
+```python tags=["skip-execution"]
 print(2+1)
 ```
 
 
-
-```python editable=false deletable=false tags=[hide-input]
+deze is hidden en mag aangepast worden
+```python editable=false deletable=false tags=["hide-input"]
 print(3+1)
 ```
