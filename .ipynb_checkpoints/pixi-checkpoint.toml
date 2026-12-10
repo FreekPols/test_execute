@@ -1,0 +1,14 @@
+[workspace]
+authors = ["FreekPols <c.f.j.pols@tudelft.nl>"]
+channels = ["conda-forge"]
+name = "test_execute"
+platforms = ["win-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+jupyterlab = ">=4.6.7,<5"
+jupytext = ">=1.19.7,<2"
+numpy = ">=2.5.5,<3"
+matplotlib = ">=3.11.2,<4"
