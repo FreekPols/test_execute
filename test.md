@@ -25,3 +25,17 @@ print(1+1)
 
 print(2+1)
 ```
+
+
+
+```python editable=false deletable=false tags=[hide-input]
+
+print(3+1)
+```
+
+```{code-cell} python
+:editable: false
+:deletable: false
+
+print(3+2)
+```
