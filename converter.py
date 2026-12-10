@@ -1,6 +1,6 @@
 from pathlib import Path
 import subprocess
-import jupytext
+import re
 import yaml
 
 files = subprocess.check_output(
@@ -10,38 +10,52 @@ files = subprocess.check_output(
 for filename in filter(None, files):
     path = Path(filename)
     content = path.read_text(encoding="utf-8")
-    lines = content.splitlines()
 
-    # Check for YAML frontmatter
-    if not lines or lines[0] != "---":
+    # Check notebook frontmatter
+    frontmatter = re.match(
+        r"\A---\n(.*?)\n---",
+        content,
+        re.DOTALL
+    )
+
+    if not frontmatter:
         continue
 
-    try:
-        end = lines.index("---", 1)
-    except ValueError:
+    metadata = yaml.safe_load(frontmatter.group(1)) or {}
+
+    if not isinstance(metadata, dict):
         continue
 
-    metadata = yaml.safe_load("\n".join(lines[1:end])) or {}
-
-    if "jupytext" not in metadata:
+    if not ("kernelspec" in metadata or "jupytext" in metadata):
         continue
 
-    # Skip notebooks already in MyST format
-    fmt = metadata["jupytext"].get("text_representation", {})
+    def convert(match):
+        options = match.group(1).strip()
+        body = match.group(2)
+        header = ["```{code-cell} python"]
 
-    if fmt.get("format_name") == "myst":
-        continue
+        # Convert inline metadata to MyST options
+        for key, value in re.findall(
+            r'(\w+)\s*=\s*(\[[^\]]*\]|"[^"]*"|\'[^\']*\'|\S+)',
+            options
+        ):
+            header.append(f":{key}: {value}")
 
-    # Convert notebook
-    notebook = jupytext.read(path, fmt="md")
+        # Preserve existing directive options
+        if body.startswith(":"):
+            return "\n".join(header) + "\n" + body + "```"
 
-    # Ensure a Python kernel is defined
-    notebook.metadata.setdefault("kernelspec", {
-        "display_name": "Python 3",
-        "language": "python",
-        "name": "python3"
-    })
+        return "\n".join(header) + "\n\n" + body + "```"
 
-    jupytext.write(notebook, path, fmt="md:myst")
+    converted, count = re.subn(
+        r"^```python\b([^\n]*)\n(.*?)^```[ \t]*$",
+        convert,
+        content,
+        flags=re.MULTILINE | re.DOTALL
+    )
 
-    print(f"Converted: {path}")
+    if count:
+        path.write_text(converted, encoding="utf-8")
+        print(f"Converted: {path} ({count} cells)")
+    else:
+        print(f"No conversion needed: {path}")
